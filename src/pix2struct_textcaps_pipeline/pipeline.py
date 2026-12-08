@@ -425,7 +425,10 @@ class Pix2StructTextCapsPipeline:
         processor = Pix2StructProcessor.from_pretrained(location, **common)
         if getattr(processor.image_processor, "is_vqa", False):
             raise RuntimeError("snapshot image processor is the VQA variant (is_vqa=True); refusing")
-        model = Pix2StructForConditionalGeneration.from_pretrained(location, dtype=torch.float32, **common)
+        # transformers 5.x defaults Pix2Struct to sdpa; eager reproduces the 4.57.6 training numerics.
+        model = Pix2StructForConditionalGeneration.from_pretrained(
+            location, dtype=torch.float32, attn_implementation="eager", **common
+        )
         return cls._from_model(model, processor, resolved_device, source)
 
     @classmethod
